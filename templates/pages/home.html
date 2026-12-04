@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>Hi, {{ me.username|capitalize }}</h1>
+{% if me.lat is none %}<p class="flash">Add your address on your <a href="/profile">profile</a> to see distances.</p>{% endif %}
+
+<h2>Your friends</h2>
+<ul class="people">
+  {% for p in friends %}
+  <li>
+    <div>
+      <strong>{{ p.name|capitalize }}</strong>
+      <span class="muted">{{ p.minutes ~ ' min away' if p.minutes is not none else 'distance unknown' }}</span>
+      <span class="match">{{ p.shared|length }}/5 hobbies match{% if p.shared %} · {{ p.shared|join(', ') }}{% endif %}</span>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/chat/{{ p.id }}">Message</a>
+      {% if p.phone %}<a class="btn primary" href="tel:{{ p.phone }}">Call</a>{% endif %}
+    </div>
+  </li>
+  {% else %}
+  <li class="muted">No friends yet. Add someone below!</li>
+  {% endfor %}
+</ul>
+
+<h2>People near you</h2>
+<ul class="people">
+  {% for p in others %}
+  <li>
+    <div>
+      <strong>{{ p.name|capitalize }}</strong>
+      <span class="muted">{{ p.minutes ~ ' min away' if p.minutes is not none else 'distance unknown' }}</span>
+      <span class="match">{{ p.shared|length }}/5 hobbies match{% if p.shared %} · {{ p.shared|join(', ') }}{% endif %}</span>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/chat/{{ p.id }}">Message</a>
+      <form method="post" action="/add/{{ p.id }}"><button class="btn primary">Add</button></form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

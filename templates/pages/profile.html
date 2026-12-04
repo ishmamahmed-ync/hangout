@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card">
+  <h1>Your profile</h1>
+  <form method="post">
+    <label>Phone number <input name="phone" value="{{ me.phone }}" placeholder="617-555-0000"></label>
+    <label>Address <input name="address" value="{{ me.address }}" placeholder="1 Main St, Cambridge, MA"></label>
+    <p class="muted small">Only you can see your address. Others just see how many minutes away you are.</p>
+    <h2>Pick 5 hobbies</h2>
+    <div class="hobbies">
+      {% for hobby in hobbies %}
+      <label><input type="checkbox" name="hobbies" value="{{ hobby }}" {% if hobby in mine %}checked{% endif %}> {{ hobby }}</label>
+      {% endfor %}
+    </div>
+    <button class="btn primary">Save</button>
+  </form>
+</section>
+{% endblock %}

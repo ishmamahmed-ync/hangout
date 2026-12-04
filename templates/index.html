@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card narrow">
+  <h1>Find friends nearby</h1>
+  <p class="muted">Meet people close to you who love the same things. Your address is never shown.</p>
+  <form method="post">
+    <input name="username" placeholder="Username" required>
+    <input name="password" type="password" placeholder="Password" required>
+    <button class="btn primary">Log in</button>
+  </form>
+  <p class="muted">New here? <a href="/register">Create an account</a></p>
+  <p class="muted small">Try a sample: <b>maya</b> / <b>password</b></p>
+</section>
+{% endblock %}

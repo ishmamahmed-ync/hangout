@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card narrow">
+  <h1>Create an account</h1>
+  <form method="post">
+    <input name="username" placeholder="Username" required>
+    <input name="password" type="password" placeholder="Password" required>
+    <button class="btn primary">Sign up</button>
+  </form>
+  <p class="muted">Already have one? <a href="/">Log in</a></p>
+</section>
+{% endblock %}
