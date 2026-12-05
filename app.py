@@ -21,20 +21,27 @@ HOBBIES = [
     "Board Games", "Coffee", "Swimming", "Travel", "Tennis",
 ]
 
-# name, phone, address, lat, lng, hobbies, friends with
+# name, phone, address, lat, lng, hobbies
 SAMPLES = [
-    ("maya",   "617-555-0101", "Harvard Square, Cambridge",      42.3736, -71.1190, "Reading,Coffee,Chess,Writing,Movies"),
-    ("leo",    "617-555-0102", "Central Square, Cambridge",      42.3653, -71.1037, "Running,Cycling,Coffee,Music,Travel"),
-    ("priya",  "617-555-0103", "Kendall Square, Cambridge",      42.3625, -71.0862, "Yoga,Cooking,Reading,Hiking,Photography"),
-    ("sam",    "617-555-0104", "Porter Square, Cambridge",       42.3884, -71.1191, "Gaming,Board Games,Chess,Movies,Music"),
-    ("ava",    "617-555-0105", "Inman Square, Cambridge",        42.3741, -71.1010, "Painting,Photography,Coffee,Dancing,Writing"),
-    ("jonah",  "617-555-0106", "Harvard Ave, Allston",           42.3530, -71.1320, "Music,Dancing,Gaming,Cooking,Travel"),
-    ("nina",   "617-555-0107", "Barry's Corner, Allston",        42.3640, -71.1300, "Tennis,Swimming,Running,Hiking,Travel"),
-    ("omar",   "617-555-0108", "Packard's Corner, Allston",      42.3519, -71.1250, "Cooking,Gardening,Reading,Board Games,Coffee"),
-    ("lucia",  "617-555-0109", "Union Square, Allston",          42.3530, -71.1370, "Yoga,Painting,Gardening,Movies,Photography"),
-    ("theo",   "617-555-0110", "Harvard Business School, Allston", 42.3655, -71.1220, "Chess,Tennis,Cycling,Reading,Writing"),
+    ("ishmam",  "617-555-0100", "Harvard Yard, Cambridge",          42.3744, -71.1169, "Reading,Photography,Coffee,Travel,Movies"),
+    # Ishmam's friends
+    ("ali",     "617-555-0101", "Harvard Square, Cambridge",        42.3736, -71.1190, "Coffee,Gaming,Movies,Running,Music"),
+    ("vicente", "617-555-0102", "Central Square, Cambridge",        42.3653, -71.1037, "Travel,Cycling,Photography,Cooking,Music"),
+    ("aino",    "617-555-0103", "Inman Square, Cambridge",          42.3741, -71.1010, "Reading,Hiking,Photography,Yoga,Writing"),
+    ("aaron",   "617-555-0104", "Porter Square, Cambridge",         42.3884, -71.1191, "Chess,Board Games,Movies,Tennis,Gaming"),
+    ("bidisha", "617-555-0105", "Kendall Square, Cambridge",        42.3625, -71.0862, "Reading,Painting,Coffee,Dancing,Travel"),
+    ("kate",    "617-555-0106", "Barry's Corner, Allston",          42.3640, -71.1300, "Swimming,Running,Coffee,Hiking,Movies"),
+    ("rita",    "617-555-0107", "Harvard Ave, Allston",             42.3530, -71.1320, "Cooking,Gardening,Photography,Music,Dancing"),
+    ("kanad",   "617-555-0108", "Harvard Business School, Allston", 42.3655, -71.1220, "Chess,Reading,Travel,Writing,Cycling"),
+    # Other people nearby
+    ("jordan",  "617-555-0109", "Packard's Corner, Allston",        42.3519, -71.1250, "Movies,Coffee,Photography,Board Games,Tennis"),
+    ("mei",     "617-555-0110", "Union Square, Allston",            42.3530, -71.1370, "Yoga,Painting,Gardening,Reading,Coffee"),
+    ("diego",   "617-555-0111", "Mass Ave & Prospect St, Cambridge", 42.3667, -71.1060, "Running,Cycling,Gaming,Music,Travel"),
+    ("zara",    "617-555-0112", "Mount Auburn St, Cambridge",       42.3725, -71.1220, "Writing,Reading,Movies,Dancing,Photography"),
+    ("felix",   "617-555-0113", "Western Ave, Allston",             42.3625, -71.1340, "Tennis,Swimming,Hiking,Chess,Cooking"),
+    ("hana",    "617-555-0114", "Kirkland St, Cambridge",           42.3770, -71.1120, "Coffee,Travel,Painting,Board Games,Yoga"),
 ]
-SAMPLE_FRIENDS = [("maya", "theo"), ("maya", "ava"), ("leo", "nina"), ("priya", "omar"), ("sam", "jonah")]
+SAMPLE_FRIENDS = [("ishmam", f) for f in ["ali", "vicente", "aino", "aaron", "bidisha", "kate", "rita", "kanad"]]
 
 
 def db():
@@ -98,7 +105,7 @@ def describe(me, other):
     """What one user may see about another: name, minutes away, shared hobbies. Never the address."""
     mine = set(filter(None, me["hobbies"].split(",")))
     theirs = set(filter(None, other["hobbies"].split(",")))
-    return {"id": other["id"], "name": other["username"], "phone": other["phone"],
+    return {"id": other["id"], "name": other["username"],
             "minutes": minutes_away(me, other), "shared": sorted(mine & theirs)}
 
 

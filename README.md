@@ -4,7 +4,7 @@ A simple website for finding friends nearby who share your hobbies.
 
 - Log in or create an account
 - Pick 5 of 20 hobbies, and add your phone number and address
-- The home page lists your friends with how many minutes away they are, how many hobbies you share, and Message and Call buttons
+- The home page lists your friends with how many minutes away they are, how many hobbies you share, and a Message button
 - Find people nearby with similar hobbies and add or message them
 - Addresses are never shown to anyone, only "X min away"
 
@@ -21,7 +21,7 @@ flask run --port 8000
 
 Then open http://127.0.0.1:8000.
 
-`users.db` comes with 10 sample profiles in Cambridge and Allston: maya, leo, priya, sam, ava, jonah, nina, omar, lucia and theo. They all use the password `password`. Delete `users.db` to reset it; it is rebuilt with the samples on the next start.
+`users.db` comes with 15 sample profiles in Cambridge and Allston. Log in as `ishmam` with the password `password`. Ishmam's friends are ali, vicente, aino, aaron, bidisha, kate, rita and kanad, and jordan, mei, diego, zara, felix and hana are other people nearby. Every sample account uses the password `password`. Delete `users.db` to reset it; it is rebuilt with the samples on the next start.
 
 ## Files
 
