@@ -33,7 +33,7 @@ a { color: #c0583a; }
 .small { font-size: 0.85rem; }
 .flash { background: #fff4e5; padding: 10px 14px; border-radius: 8px; }
 
-input:not([type=checkbox]) {
+input {
   width: 100%;
   padding: 10px 12px;
   margin: 6px 0 14px;
@@ -58,8 +58,9 @@ label { display: block; color: #555; }
 .btn:hover { opacity: 0.85; }
 .btn:disabled { color: #aaa; cursor: default; opacity: 1; }
 
-.hobbies { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-bottom: 24px; }
-.hobbies label { padding: 8px 10px; border: 1px solid #eae6e0; border-radius: 8px; cursor: pointer; }
+.hobbies { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.hobbies input { width: auto; margin: 0; }
+.hobbies label { width: 150px; padding: 8px 10px; border: 1px solid #eae6e0; border-radius: 8px; cursor: pointer; }
 
 .people { list-style: none; padding: 0; }
 .people li {

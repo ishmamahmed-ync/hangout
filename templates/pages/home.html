@@ -1,15 +1,20 @@
 {% extends "layout.html" %}
 {% block content %}
 <h1>Hi, {{ me.username|capitalize }}</h1>
-{% if me.lat is none %}<p class="flash">Add your address on your <a href="/profile">profile</a> to see distances.</p>{% endif %}
+{% if me.lat == None %}
+<p class="flash">Add your address on your <a href="/profile">profile</a> to see distances.</p>
+{% endif %}
 
 {% if poked_me %}
 <h2>Poked you</h2>
 <ul class="people">
-  {% for p in poked_me %}
+  {% for person in poked_me %}
   <li>
-    <div><strong>{{ p.username|capitalize }}</strong> <span class="muted">poked you 👋</span></div>
-    <form method="post" action="/poke/{{ p.id }}"><button class="btn primary">Poke back</button></form>
+    <div><strong>{{ person.username|capitalize }}</strong> <span class="muted">poked you 👋</span></div>
+    <form action="/poke" method="post">
+      <input name="id" type="hidden" value="{{ person.id }}">
+      <button class="btn primary">Poke back</button>
+    </form>
   </li>
   {% endfor %}
 </ul>
@@ -17,39 +22,54 @@
 
 <h2>Your friends</h2>
 <ul class="people">
-  {% for p in friends %}
+  {% for person in friends %}
   <li>
     <div>
-      <strong>{{ p.name|capitalize }}</strong>
-      <span class="muted">{{ p.minutes ~ ' min away' if p.minutes is not none else 'distance unknown' }}</span>
-      <span class="match">{{ p.shared|length }}/5 hobbies match{% if p.shared %} · {{ p.shared|join(', ') }}{% endif %}</span>
+      <strong>{{ person.name|capitalize }}</strong>
+      {% if person.minutes == None %}
+      <span class="muted">distance unknown</span>
+      {% else %}
+      <span class="muted">{{ person.minutes }} min away</span>
+      {% endif %}
+      <span class="match">{{ person.shared|length }}/5 hobbies match{% if person.shared %} · {{ person.shared|join(', ') }}{% endif %}</span>
     </div>
     <div class="actions">
-      <a class="btn" href="/chat/{{ p.id }}">Message</a>
-      {% if p.id in i_poked %}
+      <a class="btn" href="/chat?id={{ person.id }}">Message</a>
+      {% if person.id in i_poked %}
       <button class="btn" disabled>Poked</button>
       {% else %}
-      <form method="post" action="/poke/{{ p.id }}"><button class="btn primary">Poke</button></form>
+      <form action="/poke" method="post">
+        <input name="id" type="hidden" value="{{ person.id }}">
+        <button class="btn primary">Poke</button>
+      </form>
       {% endif %}
     </div>
   </li>
-  {% else %}
-  <li class="muted">No friends yet. Add someone below!</li>
   {% endfor %}
+  {% if not friends %}
+  <li class="muted">No friends yet. Add someone below!</li>
+  {% endif %}
 </ul>
 
 <h2>People near you</h2>
 <ul class="people">
-  {% for p in others %}
+  {% for person in others %}
   <li>
     <div>
-      <strong>{{ p.name|capitalize }}</strong>
-      <span class="muted">{{ p.minutes ~ ' min away' if p.minutes is not none else 'distance unknown' }}</span>
-      <span class="match">{{ p.shared|length }}/5 hobbies match{% if p.shared %} · {{ p.shared|join(', ') }}{% endif %}</span>
+      <strong>{{ person.name|capitalize }}</strong>
+      {% if person.minutes == None %}
+      <span class="muted">distance unknown</span>
+      {% else %}
+      <span class="muted">{{ person.minutes }} min away</span>
+      {% endif %}
+      <span class="match">{{ person.shared|length }}/5 hobbies match{% if person.shared %} · {{ person.shared|join(', ') }}{% endif %}</span>
     </div>
     <div class="actions">
-      <a class="btn" href="/chat/{{ p.id }}">Message</a>
-      <form method="post" action="/add/{{ p.id }}"><button class="btn primary">Add</button></form>
+      <a class="btn" href="/chat?id={{ person.id }}">Message</a>
+      <form action="/add" method="post">
+        <input name="id" type="hidden" value="{{ person.id }}">
+        <button class="btn primary">Add</button>
+      </form>
     </div>
   </li>
   {% endfor %}

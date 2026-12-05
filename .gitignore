@@ -1,4 +1,5 @@
 __pycache__/
 *.pyc
+flask_session/
 venv/
 .DS_Store

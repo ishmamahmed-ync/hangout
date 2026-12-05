@@ -2,15 +2,27 @@
 {% block content %}
 <section class="card">
   <h1>{{ other.name|capitalize }}</h1>
-  <p class="muted">{{ other.minutes ~ ' min away' if other.minutes is not none else 'distance unknown' }}</p>
+  {% if other.minutes == None %}
+  <p class="muted">distance unknown</p>
+  {% else %}
+  <p class="muted">{{ other.minutes }} min away</p>
+  {% endif %}
+
   <div class="chat">
-    {% for m in messages %}
-    <p class="bubble {{ 'mine' if m.sender == me.id }}">{{ m.body }}</p>
-    {% else %}
-    <p class="muted">No messages yet. Say hi!</p>
+    {% for message in messages %}
+      {% if message.sender == me.id %}
+      <p class="bubble mine">{{ message.body }}</p>
+      {% else %}
+      <p class="bubble">{{ message.body }}</p>
+      {% endif %}
     {% endfor %}
+    {% if not messages %}
+    <p class="muted">No messages yet. Say hi!</p>
+    {% endif %}
   </div>
-  <form method="post" class="row">
+
+  <form action="/chat" method="post" class="row">
+    <input name="id" type="hidden" value="{{ other.id }}">
     <input name="body" placeholder="Write a message…" autocomplete="off" required>
     <button class="btn primary">Send</button>
   </form>

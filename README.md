@@ -9,25 +9,33 @@ A simple website for finding friends nearby who share your hobbies.
 - Find people nearby with similar hobbies and add or message them
 - Addresses are never shown to anyone, only "X min away"
 
-Built with HTML, CSS, JavaScript, Flask, Jinja and SQLite.
+Built with HTML, CSS, JavaScript, Python, Flask, Jinja and SQLite, using the CS50 Library.
 
 ## Run it
 
 ```
 python3 -m venv ~/flaskenv
 source ~/flaskenv/bin/activate
-pip install flask
+pip install -r requirements.txt
 flask run --port 8000
 ```
 
 Then open http://127.0.0.1:8000.
 
-`users.db` comes with 15 sample profiles in Cambridge and Allston. Log in as `ishmam` with the password `password`. Ishmam's friends are ali, vicente, aino, aaron, bidisha, kate, rita and kanad, and jordan, mei, diego, zara, felix and hana are other people nearby. Every sample account uses the password `password`. Delete `users.db` to reset it; it is rebuilt with the samples on the next start.
+`users.db` comes with 15 sample profiles in Cambridge and Allston. Log in as `ishmam` with the password `password`. Ishmam's friends are ali, vicente, aino, aaron, bidisha, kate, rita and kanad, and jordan, mei, diego, zara, felix and hana are other people nearby. Every sample account uses the password `password`.
+
+To reset the database to just the samples, run `python seed.py`. This deletes all other accounts, friends, pokes and messages.
+
+## How distance works
+
+When you save an address, `lookup` in `app.py` asks OpenStreetMap for its latitude and longitude. `minutes_away` then works out the straight-line distance between two people and turns it into walking minutes at 5 km/h. Only the minutes are ever sent to the page.
 
 ## Files
 
 ```
-app.py              routes and database code
+app.py              routes and helper functions
+seed.py             creates users.db with the sample profiles
+requirements.txt    Python libraries to install
 users.db            SQLite database
 static/styles.css
 templates/
