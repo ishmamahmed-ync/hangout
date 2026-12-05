@@ -61,6 +61,7 @@ def init_db():
             CREATE TABLE IF NOT EXISTS messages (
                 id INTEGER PRIMARY KEY, sender INTEGER, receiver INTEGER, body TEXT,
                 sent_at TEXT DEFAULT CURRENT_TIMESTAMP);
+            CREATE TABLE IF NOT EXISTS pokes (sender INTEGER, receiver INTEGER, UNIQUE(sender, receiver));
         """)
         if con.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
             pw = generate_password_hash("password")
@@ -71,6 +72,8 @@ def init_db():
                 ida = con.execute("SELECT id FROM users WHERE username=?", (a,)).fetchone()[0]
                 idb = con.execute("SELECT id FROM users WHERE username=?", (b,)).fetchone()[0]
                 con.execute("INSERT INTO friends VALUES (?,?), (?,?)", (ida, idb, idb, ida))
+            # Kate has poked Ishmam, so the poke feature shows up straight away
+            con.execute("INSERT INTO pokes SELECT k.id, i.id FROM users k, users i WHERE k.username='kate' AND i.username='ishmam'")
 
 
 def current_user():
@@ -156,7 +159,9 @@ def home():
     friends = sorted((describe(me, u) for u in friend_rows), key=lambda p: p["minutes"] or 9999)
     # Best matches first: most shared hobbies, then closest
     others = sorted((describe(me, u) for u in other_rows), key=lambda p: (-len(p["shared"]), p["minutes"] or 9999))
-    return render_template("pages/home.html", me=me, friends=friends, others=others)
+    poked_me = con.execute("SELECT u.id, u.username FROM users u JOIN pokes p ON u.id=p.sender WHERE p.receiver=?", (me["id"],)).fetchall()
+    i_poked = {r[0] for r in con.execute("SELECT receiver FROM pokes WHERE sender=?", (me["id"],))}
+    return render_template("pages/home.html", me=me, friends=friends, others=others, poked_me=poked_me, i_poked=i_poked)
 
 
 @app.route("/profile", methods=["GET", "POST"])
@@ -178,6 +183,18 @@ def profile():
         flash("Profile saved.")
         return redirect("/home")
     return render_template("pages/profile.html", me=me, hobbies=HOBBIES, mine=me["hobbies"].split(","))
+
+
+@app.route("/poke/<int:other_id>", methods=["POST"])
+def poke(other_id):
+    me = current_user()
+    if me and other_id != me["id"]:
+        with db() as con:
+            con.execute("INSERT OR IGNORE INTO pokes VALUES (?,?)", (me["id"], other_id))
+            # Poking someone back clears their poke to you
+            con.execute("DELETE FROM pokes WHERE sender=? AND receiver=?", (other_id, me["id"]))
+        flash("Poked!")
+    return redirect("/home")
 
 
 @app.route("/add/<int:friend_id>", methods=["POST"])

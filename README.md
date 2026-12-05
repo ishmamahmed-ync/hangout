@@ -4,7 +4,8 @@ A simple website for finding friends nearby who share your hobbies.
 
 - Log in or create an account
 - Pick 5 of 20 hobbies, and add your phone number and address
-- The home page lists your friends with how many minutes away they are, how many hobbies you share, and a Message button
+- The home page lists your friends with how many minutes away they are, how many hobbies you share, and Message and Poke buttons
+- See who poked you and poke them back
 - Find people nearby with similar hobbies and add or message them
 - Addresses are never shown to anyone, only "X min away"
 
