@@ -43,8 +43,7 @@
         <div class="avatar">{{ person.name[0]|upper }}</div>
         <div class="info">
           <strong>{{ person.name|capitalize }}</strong>
-          <span class="muted">{{ person.where }}</span>
-          <span class="match">{{ person.shared|length }}/5 hobbies match{% if person.shared %} · {{ person.shared|join(', ') }}{% endif %}</span>
+          <span class="match">{{ person.shared|join(', ') }}</span>
         </div>
         <div class="actions">
           <a class="btn" href="/messages?id={{ person.id }}">Message</a>
@@ -71,8 +70,7 @@
         <div class="avatar">{{ person.name[0]|upper }}</div>
         <div class="info">
           <strong>{{ person.name|capitalize }}</strong>
-          <span class="muted">{{ person.where }}</span>
-          <span class="match">{{ person.shared|length }}/5 hobbies match{% if person.shared %} · {{ person.shared|join(', ') }}{% endif %}</span>
+          <span class="match">{{ person.shared|join(', ') }}</span>
         </div>
         <div class="actions">
           <a class="btn" href="/messages?id={{ person.id }}">Message</a>
