@@ -24,24 +24,24 @@ nav a:hover { color: #c0583a; }
 main { max-width: 720px; margin: 40px auto; padding: 0 16px; }
 main.medium { max-width: 960px; }
 main.wide { max-width: none; margin: 0; padding: 0; }
-main.wide .flash { margin: 0; border-radius: 0; }
+main.wide .flash { margin: 0; }
 
 h1, h2 { font-family: Georgia, serif; font-weight: normal; }
 h2 { margin-top: 36px; font-size: 1.2rem; color: #555; }
 a { color: #c0583a; }
 
-.card { background: #fff; padding: 32px; border-radius: 12px; border: 1px solid #eae6e0; }
+.card { background: #fff; padding: 32px; border: 1px solid #eae6e0; }
 .narrow { max-width: 380px; margin: 60px auto; }
 .muted { color: #888; }
 .small { font-size: 0.85rem; }
-.flash { background: #fff4e5; padding: 10px 14px; border-radius: 8px; }
+.flash { background: #fff4e5; padding: 10px 14px; }
 
 input {
   width: 100%;
   padding: 10px 12px;
   margin: 6px 0 14px;
   border: 1px solid #ddd8d0;
-  border-radius: 8px;
+ 
   font: inherit;
 }
 label { display: block; color: #555; }
@@ -50,7 +50,7 @@ label { display: block; color: #555; }
   display: inline-block;
   padding: 8px 16px;
   border: 1px solid #ddd8d0;
-  border-radius: 999px;
+ 
   background: #fff;
   color: #2b2b2b;
   font: inherit;
@@ -63,7 +63,7 @@ label { display: block; color: #555; }
 
 .hobbies { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
 .hobbies input { width: auto; margin: 0; }
-.hobbies label { width: 150px; padding: 8px 10px; border: 1px solid #eae6e0; border-radius: 8px; cursor: pointer; }
+.hobbies label { width: 150px; padding: 8px 10px; border: 1px solid #eae6e0; cursor: pointer; }
 
 .people { list-style: none; padding: 0; }
 .people li {
@@ -74,7 +74,7 @@ label { display: block; color: #555; }
   background: #fff;
   padding: 16px 20px;
   margin-bottom: 10px;
-  border-radius: 12px;
+ 
   border: 1px solid #eae6e0;
   flex-wrap: wrap;
 }
@@ -85,7 +85,7 @@ label { display: block; color: #555; }
 .actions form { margin: 0; }
 
 .chat { margin: 20px 0; }
-.bubble { background: #f1eee9; padding: 8px 14px; border-radius: 14px; width: fit-content; max-width: 75%; }
+.bubble { background: #f1eee9; padding: 8px 14px; width: fit-content; max-width: 75%; }
 .bubble.mine { background: #c0583a; color: #fff; margin-left: auto; }
 .row { display: flex; gap: 8px; align-items: center; }
 .row input { margin: 0; }
@@ -95,7 +95,7 @@ label { display: block; color: #555; }
   width: 44px;
   height: 44px;
   flex: none;
-  border-radius: 10px;
+ 
   background: #efe9e1;
   color: #a08f7c;
   font-family: Georgia, serif;
@@ -104,7 +104,7 @@ label { display: block; color: #555; }
   align-items: center;
   justify-content: center;
 }
-.avatar.big { width: 120px; height: 120px; font-size: 3rem; border-radius: 16px; }
+.avatar.big { width: 120px; height: 120px; font-size: 3rem; }
 .profile-head { display: flex; align-items: center; gap: 24px; margin-bottom: 24px; }
 .profile-head h1 { margin: 0; }
 
@@ -117,7 +117,7 @@ label { display: block; color: #555; }
 /* Messages page: conversations on the left, open chat on the right */
 .inbox { display: flex; padding: 0; overflow: hidden; min-height: 480px; }
 .threads { flex: 1; list-style: none; margin: 0; padding: 12px; border-right: 1px solid #eae6e0; }
-.threads a { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 10px; color: inherit; text-decoration: none; }
+.threads a { display: flex; gap: 12px; align-items: center; padding: 10px; color: inherit; text-decoration: none; }
 .threads a:hover { background: #f7f5f2; }
 .threads a.selected { background: #f1eee9; }
 .threads .muted { display: block; }
@@ -136,3 +136,6 @@ label { display: block; color: #555; }
   .inbox { flex-direction: column; }
   .threads { border-right: none; border-bottom: 1px solid #eae6e0; }
 }
+
+/* Square corners on the map's controls and labels */
+.leaflet-bar, .leaflet-bar a, .leaflet-tooltip { border-radius: 0 !important; }
