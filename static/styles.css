@@ -111,6 +111,8 @@ label { display: block; color: #555; }
 /* Home page: map on the left (2/3), lists on the right (1/3) */
 .split { display: flex; height: calc(100vh - 71px); }
 #map { flex: 2; }
+/* Make the street map light grey and calm, so people stand out */
+.leaflet-tile-pane { filter: grayscale(1) brightness(1.08) contrast(0.85); }
 .side { flex: 1; overflow-y: auto; padding: 8px 24px 24px; border-left: 1px solid #eae6e0; }
 .side h2 { margin-top: 28px; }
 
