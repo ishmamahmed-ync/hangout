@@ -4,12 +4,19 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <div class="split">
-  <div id="map"></div>
+  <div class="map-wrap">
+    <div id="map"></div>
+    <div class="legend">
+      <span><i class="dot you"></i>You</span>
+      <span><i class="dot friend"></i>Friends</span>
+      <span><i class="dot stranger"></i>People nearby</span>
+    </div>
+  </div>
 
   <div class="side">
     <h1>Hi, {{ me.username|capitalize }}</h1>
-    {% if me.lat == None %}
-    <p class="flash">Add your address on your <a href="/profile">profile</a> to see distances.</p>
+    {% if me.zip == "" %}
+    <p class="flash">Add your ZIP code on your <a href="/profile">profile</a> to see distances.</p>
     {% endif %}
 
     {% if poked_me %}
@@ -35,11 +42,7 @@
         <div class="avatar">{{ person.name[0]|upper }}</div>
         <div class="info">
           <strong>{{ person.name|capitalize }}</strong>
-          {% if person.minutes == None %}
-          <span class="muted">distance unknown</span>
-          {% else %}
-          <span class="muted">{{ person.minutes }} min away</span>
-          {% endif %}
+          <span class="muted">{{ person.where }}</span>
           <span class="match">{{ person.shared|length }}/5 hobbies match{% if person.shared %} · {{ person.shared|join(', ') }}{% endif %}</span>
         </div>
         <div class="actions">
@@ -67,11 +70,7 @@
         <div class="avatar">{{ person.name[0]|upper }}</div>
         <div class="info">
           <strong>{{ person.name|capitalize }}</strong>
-          {% if person.minutes == None %}
-          <span class="muted">distance unknown</span>
-          {% else %}
-          <span class="muted">{{ person.minutes }} min away</span>
-          {% endif %}
+          <span class="muted">{{ person.where }}</span>
           <span class="match">{{ person.shared|length }}/5 hobbies match{% if person.shared %} · {{ person.shared|join(', ') }}{% endif %}</span>
         </div>
         <div class="actions">
@@ -96,26 +95,26 @@
     maxZoom: 19
   }).addTo(map);
 
-  // Rough positions only (about 1 km), never exact addresses
+  // One circle per ZIP code: green for friends, yellow for people you don't know yet
   let spots = {{ spots|tojson }};
   let points = [];
   for (let i = 0; i < spots.length; i++) {
-    let color = '#6a8a6a';
+    let color = '#d9a400';
     if (spots[i].kind == 'friend') {
-      color = '#c0583a';
+      color = '#3f8f4f';
     }
-    L.circle([spots[i].lat, spots[i].lng], { radius: 220, color: color, weight: 1, fillOpacity: 0.3 })
-      .bindTooltip(spots[i].label)
+    L.circle([spots[i].lat, spots[i].lng], { radius: 350, color: color, weight: 2, fillOpacity: 0.3 })
+      .bindTooltip('<b>' + spots[i].zip + '</b><br>' + spots[i].names.join('<br>'))
       .addTo(map);
     points.push([spots[i].lat, spots[i].lng]);
   }
 
-  // Your own exact spot is only shown to you
-  {% if me.lat != None %}
-  L.circleMarker([{{ me.lat }}, {{ me.lng }}], { radius: 7, color: '#fff', weight: 2, fillColor: '#2b2b2b', fillOpacity: 1 })
-    .bindTooltip('You')
+  // You, in the middle of your own ZIP code
+  {% if my_zip %}
+  L.circleMarker([{{ my_zip.lat }}, {{ my_zip.lng }}], { radius: 7, color: '#fff', weight: 2, fillColor: '#2b2b2b', fillOpacity: 1 })
+    .bindTooltip('You · {{ me.zip }}')
     .addTo(map);
-  points.push([{{ me.lat }}, {{ me.lng }}]);
+  points.push([{{ my_zip.lat }}, {{ my_zip.lng }}]);
   {% endif %}
 
   if (points.length > 0) {

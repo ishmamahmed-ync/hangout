@@ -10,8 +10,15 @@
   </div>
   <form method="post">
     <label>Phone number <input name="phone" value="{{ me.phone }}" placeholder="617-555-0000"></label>
-    <label>Address <input name="address" value="{{ me.address }}" placeholder="1 Main St, Cambridge, MA"></label>
-    <p class="muted small">Only you can see your address. Others just see how many minutes away you are.</p>
+    <label>ZIP code
+      <select name="zip">
+        <option value="">Choose your ZIP code</option>
+        {% for zip_code in zips %}
+        <option value="{{ zip_code }}" {% if zip_code == me.zip %}selected{% endif %}>{{ zip_code }} · {{ zips[zip_code].name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <p class="muted small">Other people can see your ZIP code and nothing else about where you live.</p>
     <h2>Pick 5 hobbies</h2>
     <div class="hobbies">
       {% for hobby in hobbies %}

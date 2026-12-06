@@ -1,6 +1,5 @@
 import math
 
-import requests
 from cs50 import SQL
 from flask import Flask, flash, redirect, render_template, request, session
 from flask_session import Session
@@ -24,6 +23,22 @@ HOBBIES = [
     "Board Games", "Coffee", "Swimming", "Travel", "Tennis",
 ]
 
+# ZIP codes people can pick, with the middle of each area on the map
+ZIPS = {
+    "02138": {"name": "Harvard Square, Cambridge", "lat": 42.3770, "lng": -71.1280},
+    "02139": {"name": "Central Square, Cambridge", "lat": 42.3640, "lng": -71.1040},
+    "02140": {"name": "Porter Square, Cambridge", "lat": 42.3920, "lng": -71.1330},
+    "02141": {"name": "East Cambridge", "lat": 42.3700, "lng": -71.0830},
+    "02142": {"name": "Kendall Square, Cambridge", "lat": 42.3620, "lng": -71.0830},
+    "02134": {"name": "Allston", "lat": 42.3560, "lng": -71.1310},
+    "02135": {"name": "Brighton", "lat": 42.3480, "lng": -71.1570},
+    "02163": {"name": "Harvard Business School, Allston", "lat": 42.3660, "lng": -71.1240},
+    "02143": {"name": "Union Square, Somerville", "lat": 42.3810, "lng": -71.0990},
+    "02144": {"name": "Davis Square, Somerville", "lat": 42.3990, "lng": -71.1220},
+    "02215": {"name": "Fenway / Kenmore, Boston", "lat": 42.3470, "lng": -71.1010},
+    "02446": {"name": "Brookline", "lat": 42.3430, "lng": -71.1220},
+}
+
 
 def current_user():
     """Return the logged-in user, or None if nobody is logged in"""
@@ -35,29 +50,17 @@ def current_user():
     return rows[0]
 
 
-def lookup(address):
-    """Look up an address on OpenStreetMap and return its [latitude, longitude], or None"""
-    try:
-        response = requests.get(
-            "https://nominatim.openstreetmap.org/search",
-            params={"q": address, "format": "json", "limit": 1},
-            headers={"User-Agent": "hangout-cs50-project"},
-        )
-        response.raise_for_status()
-        results = response.json()
-        return [float(results[0]["lat"]), float(results[0]["lon"])]
-    except (KeyError, IndexError, requests.RequestException, ValueError):
-        return None
-
-
 def minutes_away(a, b):
-    """Walking minutes between two users, or None if either has no address"""
-    if a["lat"] is None or b["lat"] is None:
+    """Rough walking minutes between the middles of two users' ZIP codes.
+    Returns 0 for the same ZIP code, or None if either has no ZIP code."""
+    if a["zip"] not in ZIPS or b["zip"] not in ZIPS:
         return None
+    if a["zip"] == b["zip"]:
+        return 0
 
     # Around Boston, 1 degree of latitude is about 111 km and 1 degree of longitude about 82 km
-    km_north = (a["lat"] - b["lat"]) * 111
-    km_east = (a["lng"] - b["lng"]) * 82
+    km_north = (ZIPS[a["zip"]]["lat"] - ZIPS[b["zip"]]["lat"]) * 111
+    km_east = (ZIPS[a["zip"]]["lng"] - ZIPS[b["zip"]]["lng"]) * 82
     km = math.sqrt(km_north ** 2 + km_east ** 2)
 
     # Walking at 5 km/h takes 12 minutes per km
@@ -65,27 +68,40 @@ def minutes_away(a, b):
 
 
 def describe(me, other):
-    """What one user may see about another: name, minutes away and shared hobbies. Never the address."""
+    """What one user may see about another: name, ZIP code, minutes away and shared hobbies"""
     shared = []
     for hobby in me["hobbies"].split(","):
         if hobby != "" and hobby in other["hobbies"].split(","):
             shared.append(hobby)
-    return {"id": other["id"], "name": other["username"], "minutes": minutes_away(me, other), "shared": shared}
+
+    # A short line saying where they are: only their ZIP code and rough distance
+    minutes = minutes_away(me, other)
+    if other["zip"] == "":
+        where = "No ZIP code yet"
+    elif minutes is None:
+        where = other["zip"]
+    elif minutes == 0:
+        where = other["zip"] + " · same ZIP code as you"
+    else:
+        where = other["zip"] + f" · about {minutes} min away"
+
+    return {"id": other["id"], "name": other["username"], "zip": other["zip"],
+            "minutes": minutes, "where": where, "shared": shared}
 
 
-def map_spot(row, person, kind):
-    """A rough map position for one person, never their exact address.
-    Their position is rounded to 2 decimal places (about 1 km), then nudged a little
-    based on their id so that circles don't all sit on top of each other."""
-    if row["lat"] is None:
-        return None
-    lat = round(row["lat"], 2) + (row["id"] * 3 % 7 - 3) * 0.001
-    lng = round(row["lng"], 2) + (row["id"] * 5 % 7 - 3) * 0.0013
-
-    label = person["name"].capitalize()
-    if person["minutes"] is not None:
-        label = label + f" · {person['minutes']} min"
-    return {"lat": round(lat, 4), "lng": round(lng, 4), "kind": kind, "label": label}
+def add_to_map(spots, person, kind):
+    """Group people by ZIP code for the map: one circle per ZIP code for friends, one for strangers"""
+    if person["zip"] not in ZIPS:
+        return
+    key = person["zip"] + kind
+    if key not in spots:
+        lat = ZIPS[person["zip"]]["lat"]
+        lng = ZIPS[person["zip"]]["lng"]
+        # If friends already have a circle in this ZIP code, put strangers just beside it so both show
+        if kind == "stranger" and person["zip"] + "friend" in spots:
+            lng = lng + 0.006
+        spots[key] = {"zip": person["zip"], "kind": kind, "lat": lat, "lng": lng, "names": []}
+    spots[key]["names"].append(person["name"].capitalize())
 
 
 def by_distance(person):
@@ -138,7 +154,7 @@ def register():
             return render_template("pages/register.html")
 
         session["user_id"] = user_id
-        flash("Welcome! Pick your hobbies and add your address to find people nearby.")
+        flash("Welcome! Pick your hobbies and your ZIP code to find people nearby.")
         return redirect("/profile")
 
     return render_template("pages/register.html")
@@ -158,16 +174,14 @@ def home():
     if not me:
         return redirect("/")
 
-    spots = []
+    spots = {}
 
     friends = []
     rows = db.execute("SELECT * FROM users WHERE id IN (SELECT friend_id FROM friends WHERE user_id = ?)", me["id"])
     for row in rows:
         person = describe(me, row)
         friends.append(person)
-        spot = map_spot(row, person, "friend")
-        if spot:
-            spots.append(spot)
+        add_to_map(spots, person, "friend")
     friends.sort(key=by_distance)
 
     others = []
@@ -176,9 +190,7 @@ def home():
     for row in rows:
         person = describe(me, row)
         others.append(person)
-        spot = map_spot(row, person, "nearby")
-        if spot:
-            spots.append(spot)
+        add_to_map(spots, person, "stranger")
     others.sort(key=by_match)
 
     poked_me = db.execute("SELECT id, username FROM users WHERE id IN (SELECT sender FROM pokes WHERE receiver = ?)", me["id"])
@@ -188,12 +200,12 @@ def home():
         i_poked.append(row["receiver"])
 
     return render_template("pages/home.html", me=me, friends=friends, others=others, poked_me=poked_me, i_poked=i_poked,
-                           spots=spots)
+                           spots=list(spots.values()), my_zip=ZIPS.get(me["zip"]))
 
 
 @app.route("/profile", methods=["GET", "POST"])
 def profile():
-    """Edit hobbies, phone number and address"""
+    """Edit hobbies, phone number and ZIP code"""
     me = current_user()
     if not me:
         return redirect("/")
@@ -208,28 +220,16 @@ def profile():
                 flash("Invalid hobby.")
                 return redirect("/profile")
 
-        address = request.form.get("address").strip()
-        lat = me["lat"]
-        lng = me["lng"]
+        zip_code = request.form.get("zip")
+        if zip_code not in ZIPS:
+            zip_code = ""
 
-        # Only look the address up again if it changed
-        if address != me["address"]:
-            location = lookup(address)
-            if location is None:
-                lat = None
-                lng = None
-                if address != "":
-                    flash("We couldn't find that address, so distances may be missing.")
-            else:
-                lat = location[0]
-                lng = location[1]
-
-        db.execute("UPDATE users SET phone = ?, address = ?, lat = ?, lng = ?, hobbies = ? WHERE id = ?",
-                   request.form.get("phone").strip(), address, lat, lng, ",".join(hobbies), me["id"])
+        db.execute("UPDATE users SET phone = ?, zip = ?, hobbies = ? WHERE id = ?",
+                   request.form.get("phone").strip(), zip_code, ",".join(hobbies), me["id"])
         flash("Profile saved.")
         return redirect("/home")
 
-    return render_template("pages/profile.html", me=me, hobbies=HOBBIES, mine=me["hobbies"].split(","))
+    return render_template("pages/profile.html", me=me, hobbies=HOBBIES, mine=me["hobbies"].split(","), zips=ZIPS)
 
 
 @app.route("/add", methods=["POST"])

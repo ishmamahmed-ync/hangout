@@ -26,11 +26,7 @@
       <div class="avatar">{{ other.name[0]|upper }}</div>
       <div>
         <strong>{{ other.name|capitalize }}</strong>
-        {% if other.minutes == None %}
-        <span class="muted small">distance unknown</span>
-        {% else %}
-        <span class="muted small">{{ other.minutes }} min away</span>
-        {% endif %}
+        <span class="muted small">{{ other.where }}</span>
       </div>
     </div>
 

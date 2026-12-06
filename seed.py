@@ -13,9 +13,7 @@ db.execute("""CREATE TABLE users (
     username TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL,
     phone TEXT NOT NULL DEFAULT '',
-    address TEXT NOT NULL DEFAULT '',
-    lat REAL,
-    lng REAL,
+    zip TEXT NOT NULL DEFAULT '',
     hobbies TEXT NOT NULL DEFAULT ''
 )""")
 db.execute("CREATE TABLE friends (user_id INTEGER, friend_id INTEGER, UNIQUE(user_id, friend_id))")
@@ -23,32 +21,32 @@ db.execute("CREATE TABLE messages (id INTEGER PRIMARY KEY, sender INTEGER, recei
 db.execute("CREATE TABLE pokes (sender INTEGER, receiver INTEGER)")
 
 SAMPLES = [
-    {"username": "ishmam",  "phone": "617-555-0100", "address": "Harvard Yard, Cambridge",           "lat": 42.3744, "lng": -71.1169, "hobbies": "Reading,Photography,Coffee,Travel,Movies"},
+    {"username": "ishmam",  "phone": "617-555-0100", "zip": "02138", "hobbies": "Reading,Photography,Coffee,Travel,Movies"},
 
     # Ishmam's friends
-    {"username": "ali",     "phone": "617-555-0101", "address": "Dane Hall, Cambridge",               "lat": 42.3780, "lng": -71.1195, "hobbies": "Coffee,Gaming,Movies,Running,Music"},
-    {"username": "vicente", "phone": "617-555-0102", "address": "100 South Campus Drive, Allston",   "lat": 42.3635, "lng": -71.1255, "hobbies": "Travel,Cycling,Photography,Cooking,Music"},
-    {"username": "aino",    "phone": "617-555-0103", "address": "100 South Campus Drive, Allston",   "lat": 42.3635, "lng": -71.1255, "hobbies": "Reading,Hiking,Photography,Yoga,Writing"},
-    {"username": "aaron",   "phone": "617-555-0104", "address": "Dane Hall, Cambridge",               "lat": 42.3780, "lng": -71.1195, "hobbies": "Chess,Board Games,Movies,Tennis,Gaming"},
-    {"username": "bidisha", "phone": "617-555-0105", "address": "Kendall Square, Cambridge",         "lat": 42.3625, "lng": -71.0862, "hobbies": "Reading,Painting,Coffee,Dancing,Travel"},
-    {"username": "kate",    "phone": "617-555-0106", "address": "Soldiers Field Park, Allston",       "lat": 42.3667, "lng": -71.1230, "hobbies": "Swimming,Running,Coffee,Hiking,Movies"},
-    {"username": "rita",    "phone": "617-555-0107", "address": "Peabody Terrace, Cambridge",         "lat": 42.3658, "lng": -71.1135, "hobbies": "Cooking,Gardening,Photography,Music,Dancing"},
-    {"username": "kanad",   "phone": "617-555-0108", "address": "25 Lincoln Street, Allston",         "lat": 42.3575, "lng": -71.1385, "hobbies": "Chess,Reading,Travel,Writing,Cycling"},
+    {"username": "ali",     "phone": "617-555-0101", "zip": "02138", "hobbies": "Coffee,Gaming,Movies,Running,Music"},
+    {"username": "vicente", "phone": "617-555-0102", "zip": "02134", "hobbies": "Travel,Cycling,Photography,Cooking,Music"},
+    {"username": "aino",    "phone": "617-555-0103", "zip": "02134", "hobbies": "Reading,Hiking,Photography,Yoga,Writing"},
+    {"username": "aaron",   "phone": "617-555-0104", "zip": "02138", "hobbies": "Chess,Board Games,Movies,Tennis,Gaming"},
+    {"username": "bidisha", "phone": "617-555-0105", "zip": "02142", "hobbies": "Reading,Painting,Coffee,Dancing,Travel"},
+    {"username": "kate",    "phone": "617-555-0106", "zip": "02163", "hobbies": "Swimming,Running,Coffee,Hiking,Movies"},
+    {"username": "rita",    "phone": "617-555-0107", "zip": "02138", "hobbies": "Cooking,Gardening,Photography,Music,Dancing"},
+    {"username": "kanad",   "phone": "617-555-0108", "zip": "02134", "hobbies": "Chess,Reading,Travel,Writing,Cycling"},
 
     # Other people nearby
-    {"username": "jordan",  "phone": "617-555-0109", "address": "Packard's Corner, Allston",         "lat": 42.3519, "lng": -71.1250, "hobbies": "Movies,Coffee,Photography,Board Games,Tennis"},
-    {"username": "mei",     "phone": "617-555-0110", "address": "Union Square, Allston",             "lat": 42.3530, "lng": -71.1370, "hobbies": "Yoga,Painting,Gardening,Reading,Coffee"},
-    {"username": "diego",   "phone": "617-555-0111", "address": "Mass Ave & Prospect St, Cambridge", "lat": 42.3667, "lng": -71.1060, "hobbies": "Running,Cycling,Gaming,Music,Travel"},
-    {"username": "zara",    "phone": "617-555-0112", "address": "Mount Auburn St, Cambridge",        "lat": 42.3725, "lng": -71.1220, "hobbies": "Writing,Reading,Movies,Dancing,Photography"},
-    {"username": "felix",   "phone": "617-555-0113", "address": "Western Ave, Allston",              "lat": 42.3625, "lng": -71.1340, "hobbies": "Tennis,Swimming,Hiking,Chess,Cooking"},
-    {"username": "hana",    "phone": "617-555-0114", "address": "Kirkland St, Cambridge",            "lat": 42.3770, "lng": -71.1120, "hobbies": "Coffee,Travel,Painting,Board Games,Yoga"},
+    {"username": "jordan",  "phone": "617-555-0109", "zip": "02134", "hobbies": "Movies,Coffee,Photography,Board Games,Tennis"},
+    {"username": "mei",     "phone": "617-555-0110", "zip": "02135", "hobbies": "Yoga,Painting,Gardening,Reading,Coffee"},
+    {"username": "diego",   "phone": "617-555-0111", "zip": "02139", "hobbies": "Running,Cycling,Gaming,Music,Travel"},
+    {"username": "zara",    "phone": "617-555-0112", "zip": "02138", "hobbies": "Writing,Reading,Movies,Dancing,Photography"},
+    {"username": "felix",   "phone": "617-555-0113", "zip": "02134", "hobbies": "Tennis,Swimming,Hiking,Chess,Cooking"},
+    {"username": "hana",    "phone": "617-555-0114", "zip": "02140", "hobbies": "Coffee,Travel,Painting,Board Games,Yoga"},
 ]
 
 # Every sample account uses the password "password"
 for person in SAMPLES:
-    db.execute("INSERT INTO users (username, password, phone, address, lat, lng, hobbies) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    db.execute("INSERT INTO users (username, password, phone, zip, hobbies) VALUES (?, ?, ?, ?, ?)",
                person["username"], generate_password_hash("password"), person["phone"],
-               person["address"], person["lat"], person["lng"], person["hobbies"])
+               person["zip"], person["hobbies"])
 
 # Make Ishmam friends with his 8 friends
 ishmam = db.execute("SELECT id FROM users WHERE username = 'ishmam'")[0]["id"]

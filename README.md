@@ -3,14 +3,14 @@
 A simple website for finding friends nearby who share your hobbies.
 
 - Log in or create an account
-- Pick 5 of 20 hobbies, and add your phone number and address
+- Pick 5 of 20 hobbies, and add your phone number and ZIP code
 - The home page has a map on the left and your lists on the right
-- The lists show your friends with how many minutes away they are, how many hobbies you share, and Message and Poke buttons
+- The lists show your friends with their ZIP code, roughly how many minutes away they are, how many hobbies you share, and Message and Poke buttons
 - See who poked you and poke them back
 - Find people nearby with similar hobbies and add or message them
 - All your conversations are kept in one Messages page
 - Every profile has a square placeholder for a photo
-- Addresses are never shown to anyone, only "X min away" and a rough spot on the map
+- Nobody is ever asked for an address. Other people can see your ZIP code and nothing else about where you live
 
 Built with HTML, CSS, JavaScript, Python, Flask, Jinja and SQLite, using the CS50 Library.
 
@@ -29,11 +29,11 @@ Then open http://127.0.0.1:8000.
 
 To reset the database to just the samples, run `python seed.py`. This deletes all other accounts, friends, pokes and messages.
 
-## How distance works
+## How distance and the map work
 
-When you save an address, `lookup` in `app.py` asks OpenStreetMap for its latitude and longitude. `minutes_away` then works out the straight-line distance between two people and turns it into walking minutes at 5 km/h. Only the minutes are ever sent to the page.
+People pick their ZIP code from a list in `app.py` (`ZIPS`), which stores the middle of each ZIP code area. `minutes_away` works out the straight-line distance between the middles of two people's ZIP codes and turns it into walking minutes at 5 km/h. People in the same ZIP code are shown as "same ZIP code as you".
 
-The map uses Leaflet with OpenStreetMap's free map tiles (no API key needed), turned light grey with CSS. Other people's positions are rounded to about 1 km and nudged a little before they are sent to the browser (`map_spot` in `app.py`), so the map only shows roughly where someone is. Only your own spot is exact.
+The map uses Leaflet with OpenStreetMap's free map tiles (no API key needed), turned light grey with CSS. Each ZIP code gets one green circle for your friends there and one yellow circle for people you don't know yet. Hover over a circle to see who is in it.
 
 ## Files
 
