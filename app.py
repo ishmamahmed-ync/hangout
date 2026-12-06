@@ -85,7 +85,7 @@ def map_spot(row, person, kind):
     label = person["name"].capitalize()
     if person["minutes"] is not None:
         label = label + f" · {person['minutes']} min"
-    return {"lat": lat, "lng": lng, "kind": kind, "label": label}
+    return {"lat": round(lat, 4), "lng": round(lng, 4), "kind": kind, "label": label}
 
 
 def by_distance(person):
