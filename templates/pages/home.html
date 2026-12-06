@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
 {% block main_class %}wide{% endblock %}
 {% block content %}
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 
 <div class="split">
   <div class="map-wrap">
@@ -87,41 +87,49 @@
   </div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
-  // OpenStreetMap basemap (free, no key needed), turned light grey in styles.css
-  let map = L.map('map');
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors',
-    maxZoom: 19
-  }).addTo(map);
+  // Clean light "Positron" map from OpenFreeMap (free, no key needed)
+  let map = new maplibregl.Map({
+    container: 'map',
+    style: 'https://tiles.openfreemap.org/styles/positron',
+    center: [-71.119, 42.3736],
+    zoom: 13,
+    attributionControl: false
+  });
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
+  map.addControl(new maplibregl.AttributionControl({ compact: true }));
 
-  // One circle per ZIP code: green for friends, yellow for people you don't know yet
+  // One circle per ZIP code: green for friends, yellow for people you don't know yet.
+  // Click a circle to see who is in it.
   let spots = {{ spots|tojson }};
-  let points = [];
+  let bounds = new maplibregl.LngLatBounds();
   for (let i = 0; i < spots.length; i++) {
-    let color = '#d9a400';
-    if (spots[i].kind == 'friend') {
-      color = '#3f8f4f';
-    }
-    L.circle([spots[i].lat, spots[i].lng], { radius: 350, color: color, weight: 2, fillOpacity: 0.3 })
-      .bindTooltip('<b>' + spots[i].zip + '</b><br>' + spots[i].names.join('<br>'))
+    let circle = document.createElement('div');
+    circle.className = 'zone ' + spots[i].kind;
+    let popup = new maplibregl.Popup({ offset: 24, closeButton: false })
+      .setHTML('<b>' + spots[i].zip + '</b><br>' + spots[i].names.join('<br>'));
+    new maplibregl.Marker({ element: circle })
+      .setLngLat([spots[i].lng, spots[i].lat])
+      .setPopup(popup)
       .addTo(map);
-    points.push([spots[i].lat, spots[i].lng]);
+    bounds.extend([spots[i].lng, spots[i].lat]);
   }
 
   // You, in the middle of your own ZIP code
   {% if my_zip %}
-  L.circleMarker([{{ my_zip.lat }}, {{ my_zip.lng }}], { radius: 7, color: '#fff', weight: 2, fillColor: '#2b2b2b', fillOpacity: 1 })
-    .bindTooltip('You · {{ me.zip }}')
+  let dot = document.createElement('div');
+  dot.className = 'you-dot';
+  new maplibregl.Marker({ element: dot })
+    .setLngLat([{{ my_zip.lng }}, {{ my_zip.lat }}])
+    .setPopup(new maplibregl.Popup({ offset: 12, closeButton: false }).setHTML('<b>You</b><br>{{ me.zip }}'))
     .addTo(map);
-  points.push([{{ my_zip.lat }}, {{ my_zip.lng }}]);
+  bounds.extend([{{ my_zip.lng }}, {{ my_zip.lat }}]);
   {% endif %}
 
-  if (points.length > 0) {
-    map.fitBounds(points, { padding: [40, 40] });
-  } else {
-    map.setView([42.3736, -71.1190], 14);
+  // Zoom the map so everyone fits
+  if (spots.length > 0) {
+    map.fitBounds(bounds, { padding: 70, duration: 0 });
   }
 </script>
 {% endblock %}

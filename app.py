@@ -25,7 +25,7 @@ HOBBIES = [
 
 # ZIP codes people can pick, with the middle of each area on the map
 ZIPS = {
-    "02138": {"name": "Harvard Square, Cambridge", "lat": 42.3770, "lng": -71.1280},
+    "02138": {"name": "Harvard Square, Cambridge", "lat": 42.3736, "lng": -71.1190},
     "02139": {"name": "Central Square, Cambridge", "lat": 42.3640, "lng": -71.1040},
     "02140": {"name": "Porter Square, Cambridge", "lat": 42.3920, "lng": -71.1330},
     "02141": {"name": "East Cambridge", "lat": 42.3700, "lng": -71.0830},
