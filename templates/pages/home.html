@@ -27,10 +27,12 @@
       <li>
         <div class="avatar">{{ person.username[0]|upper }}</div>
         <div class="info"><strong>{{ person.username|capitalize }}</strong> <span class="muted">poked you 👋</span></div>
-        <form action="/poke" method="post">
-          <input name="id" type="hidden" value="{{ person.id }}">
-          <button class="btn primary">Poke back</button>
-        </form>
+        <div class="actions">
+          <form action="/poke" method="post">
+            <input name="id" type="hidden" value="{{ person.id }}">
+            <button class="btn primary">Poke back</button>
+          </form>
+        </div>
       </li>
       {% endfor %}
     </ul>
