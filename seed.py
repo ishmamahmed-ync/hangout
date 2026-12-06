@@ -26,14 +26,14 @@ SAMPLES = [
     {"username": "ishmam",  "phone": "617-555-0100", "address": "Harvard Yard, Cambridge",           "lat": 42.3744, "lng": -71.1169, "hobbies": "Reading,Photography,Coffee,Travel,Movies"},
 
     # Ishmam's friends
-    {"username": "ali",     "phone": "617-555-0101", "address": "Harvard Square, Cambridge",         "lat": 42.3736, "lng": -71.1190, "hobbies": "Coffee,Gaming,Movies,Running,Music"},
-    {"username": "vicente", "phone": "617-555-0102", "address": "Central Square, Cambridge",         "lat": 42.3653, "lng": -71.1037, "hobbies": "Travel,Cycling,Photography,Cooking,Music"},
-    {"username": "aino",    "phone": "617-555-0103", "address": "Inman Square, Cambridge",           "lat": 42.3741, "lng": -71.1010, "hobbies": "Reading,Hiking,Photography,Yoga,Writing"},
-    {"username": "aaron",   "phone": "617-555-0104", "address": "Porter Square, Cambridge",          "lat": 42.3884, "lng": -71.1191, "hobbies": "Chess,Board Games,Movies,Tennis,Gaming"},
+    {"username": "ali",     "phone": "617-555-0101", "address": "Dane Hall, Cambridge",               "lat": 42.3780, "lng": -71.1195, "hobbies": "Coffee,Gaming,Movies,Running,Music"},
+    {"username": "vicente", "phone": "617-555-0102", "address": "100 South Campus Drive, Allston",   "lat": 42.3635, "lng": -71.1255, "hobbies": "Travel,Cycling,Photography,Cooking,Music"},
+    {"username": "aino",    "phone": "617-555-0103", "address": "100 South Campus Drive, Allston",   "lat": 42.3635, "lng": -71.1255, "hobbies": "Reading,Hiking,Photography,Yoga,Writing"},
+    {"username": "aaron",   "phone": "617-555-0104", "address": "Dane Hall, Cambridge",               "lat": 42.3780, "lng": -71.1195, "hobbies": "Chess,Board Games,Movies,Tennis,Gaming"},
     {"username": "bidisha", "phone": "617-555-0105", "address": "Kendall Square, Cambridge",         "lat": 42.3625, "lng": -71.0862, "hobbies": "Reading,Painting,Coffee,Dancing,Travel"},
-    {"username": "kate",    "phone": "617-555-0106", "address": "Barry's Corner, Allston",           "lat": 42.3640, "lng": -71.1300, "hobbies": "Swimming,Running,Coffee,Hiking,Movies"},
-    {"username": "rita",    "phone": "617-555-0107", "address": "Harvard Ave, Allston",              "lat": 42.3530, "lng": -71.1320, "hobbies": "Cooking,Gardening,Photography,Music,Dancing"},
-    {"username": "kanad",   "phone": "617-555-0108", "address": "Harvard Business School, Allston",  "lat": 42.3655, "lng": -71.1220, "hobbies": "Chess,Reading,Travel,Writing,Cycling"},
+    {"username": "kate",    "phone": "617-555-0106", "address": "Soldiers Field Park, Allston",       "lat": 42.3667, "lng": -71.1230, "hobbies": "Swimming,Running,Coffee,Hiking,Movies"},
+    {"username": "rita",    "phone": "617-555-0107", "address": "Peabody Terrace, Cambridge",         "lat": 42.3658, "lng": -71.1135, "hobbies": "Cooking,Gardening,Photography,Music,Dancing"},
+    {"username": "kanad",   "phone": "617-555-0108", "address": "25 Lincoln Street, Allston",         "lat": 42.3575, "lng": -71.1385, "hobbies": "Chess,Reading,Travel,Writing,Cycling"},
 
     # Other people nearby
     {"username": "jordan",  "phone": "617-555-0109", "address": "Packard's Corner, Allston",         "lat": 42.3519, "lng": -71.1250, "hobbies": "Movies,Coffee,Photography,Board Games,Tennis"},
@@ -56,6 +56,20 @@ for name in ["ali", "vicente", "aino", "aaron", "bidisha", "kate", "rita", "kana
     friend = db.execute("SELECT id FROM users WHERE username = ?", name)[0]["id"]
     db.execute("INSERT INTO friends (user_id, friend_id) VALUES (?, ?)", ishmam, friend)
     db.execute("INSERT INTO friends (user_id, friend_id) VALUES (?, ?)", friend, ishmam)
+
+# A few sample messages so the inbox isn't empty
+def ids(name):
+    return db.execute("SELECT id FROM users WHERE username = ?", name)[0]["id"]
+
+SAMPLE_MESSAGES = [
+    ["aino", "ishmam", "Photo walk along the Charles on Saturday?"],
+    ["ishmam", "aino", "I'm in! Morning works best for the light."],
+    ["kanad", "ishmam", "Did you finish the reading for Thursday?"],
+    ["ali", "ishmam", "Coffee after class?"],
+    ["ishmam", "ali", "Yes! 3pm at the usual place?"],
+]
+for message in SAMPLE_MESSAGES:
+    db.execute("INSERT INTO messages (sender, receiver, body) VALUES (?, ?, ?)", ids(message[0]), ids(message[1]), message[2])
 
 # Kate has poked Ishmam, so the poke feature shows up straight away
 kate = db.execute("SELECT id FROM users WHERE username = 'kate'")[0]["id"]

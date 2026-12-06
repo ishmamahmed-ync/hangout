@@ -1,77 +1,127 @@
 {% extends "layout.html" %}
+{% block main_class %}wide{% endblock %}
 {% block content %}
-<h1>Hi, {{ me.username|capitalize }}</h1>
-{% if me.lat == None %}
-<p class="flash">Add your address on your <a href="/profile">profile</a> to see distances.</p>
-{% endif %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
-{% if poked_me %}
-<h2>Poked you</h2>
-<ul class="people">
-  {% for person in poked_me %}
-  <li>
-    <div><strong>{{ person.username|capitalize }}</strong> <span class="muted">poked you 👋</span></div>
-    <form action="/poke" method="post">
-      <input name="id" type="hidden" value="{{ person.id }}">
-      <button class="btn primary">Poke back</button>
-    </form>
-  </li>
-  {% endfor %}
-</ul>
-{% endif %}
+<div class="split">
+  <div id="map"></div>
 
-<h2>Your friends</h2>
-<ul class="people">
-  {% for person in friends %}
-  <li>
-    <div>
-      <strong>{{ person.name|capitalize }}</strong>
-      {% if person.minutes == None %}
-      <span class="muted">distance unknown</span>
-      {% else %}
-      <span class="muted">{{ person.minutes }} min away</span>
+  <div class="side">
+    <h1>Hi, {{ me.username|capitalize }}</h1>
+    {% if me.lat == None %}
+    <p class="flash">Add your address on your <a href="/profile">profile</a> to see distances.</p>
+    {% endif %}
+
+    {% if poked_me %}
+    <h2>Poked you</h2>
+    <ul class="people">
+      {% for person in poked_me %}
+      <li>
+        <div class="avatar">{{ person.username[0]|upper }}</div>
+        <div class="info"><strong>{{ person.username|capitalize }}</strong> <span class="muted">poked you 👋</span></div>
+        <form action="/poke" method="post">
+          <input name="id" type="hidden" value="{{ person.id }}">
+          <button class="btn primary">Poke back</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <h2>Your friends</h2>
+    <ul class="people">
+      {% for person in friends %}
+      <li>
+        <div class="avatar">{{ person.name[0]|upper }}</div>
+        <div class="info">
+          <strong>{{ person.name|capitalize }}</strong>
+          {% if person.minutes == None %}
+          <span class="muted">distance unknown</span>
+          {% else %}
+          <span class="muted">{{ person.minutes }} min away</span>
+          {% endif %}
+          <span class="match">{{ person.shared|length }}/5 hobbies match{% if person.shared %} · {{ person.shared|join(', ') }}{% endif %}</span>
+        </div>
+        <div class="actions">
+          <a class="btn" href="/messages?id={{ person.id }}">Message</a>
+          {% if person.id in i_poked %}
+          <button class="btn" disabled>Poked</button>
+          {% else %}
+          <form action="/poke" method="post">
+            <input name="id" type="hidden" value="{{ person.id }}">
+            <button class="btn primary">Poke</button>
+          </form>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+      {% if not friends %}
+      <li class="muted">No friends yet. Add someone below!</li>
       {% endif %}
-      <span class="match">{{ person.shared|length }}/5 hobbies match{% if person.shared %} · {{ person.shared|join(', ') }}{% endif %}</span>
-    </div>
-    <div class="actions">
-      <a class="btn" href="/chat?id={{ person.id }}">Message</a>
-      {% if person.id in i_poked %}
-      <button class="btn" disabled>Poked</button>
-      {% else %}
-      <form action="/poke" method="post">
-        <input name="id" type="hidden" value="{{ person.id }}">
-        <button class="btn primary">Poke</button>
-      </form>
-      {% endif %}
-    </div>
-  </li>
-  {% endfor %}
-  {% if not friends %}
-  <li class="muted">No friends yet. Add someone below!</li>
+    </ul>
+
+    <h2>People near you</h2>
+    <ul class="people">
+      {% for person in others %}
+      <li>
+        <div class="avatar">{{ person.name[0]|upper }}</div>
+        <div class="info">
+          <strong>{{ person.name|capitalize }}</strong>
+          {% if person.minutes == None %}
+          <span class="muted">distance unknown</span>
+          {% else %}
+          <span class="muted">{{ person.minutes }} min away</span>
+          {% endif %}
+          <span class="match">{{ person.shared|length }}/5 hobbies match{% if person.shared %} · {{ person.shared|join(', ') }}{% endif %}</span>
+        </div>
+        <div class="actions">
+          <a class="btn" href="/messages?id={{ person.id }}">Message</a>
+          <form action="/add" method="post">
+            <input name="id" type="hidden" value="{{ person.id }}">
+            <button class="btn primary">Add</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  // Clean light basemap from Carto
+  let map = L.map('map');
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    maxZoom: 19
+  }).addTo(map);
+
+  // Rough positions only (about 1 km), never exact addresses
+  let spots = {{ spots|tojson }};
+  let points = [];
+  for (let i = 0; i < spots.length; i++) {
+    let color = '#6a8a6a';
+    if (spots[i].kind == 'friend') {
+      color = '#c0583a';
+    }
+    L.circle([spots[i].lat, spots[i].lng], { radius: 220, color: color, weight: 1, fillOpacity: 0.3 })
+      .bindTooltip(spots[i].label)
+      .addTo(map);
+    points.push([spots[i].lat, spots[i].lng]);
+  }
+
+  // Your own exact spot is only shown to you
+  {% if me.lat != None %}
+  L.circleMarker([{{ me.lat }}, {{ me.lng }}], { radius: 7, color: '#fff', weight: 2, fillColor: '#2b2b2b', fillOpacity: 1 })
+    .bindTooltip('You')
+    .addTo(map);
+  points.push([{{ me.lat }}, {{ me.lng }}]);
   {% endif %}
-</ul>
 
-<h2>People near you</h2>
-<ul class="people">
-  {% for person in others %}
-  <li>
-    <div>
-      <strong>{{ person.name|capitalize }}</strong>
-      {% if person.minutes == None %}
-      <span class="muted">distance unknown</span>
-      {% else %}
-      <span class="muted">{{ person.minutes }} min away</span>
-      {% endif %}
-      <span class="match">{{ person.shared|length }}/5 hobbies match{% if person.shared %} · {{ person.shared|join(', ') }}{% endif %}</span>
-    </div>
-    <div class="actions">
-      <a class="btn" href="/chat?id={{ person.id }}">Message</a>
-      <form action="/add" method="post">
-        <input name="id" type="hidden" value="{{ person.id }}">
-        <button class="btn primary">Add</button>
-      </form>
-    </div>
-  </li>
-  {% endfor %}
-</ul>
+  if (points.length > 0) {
+    map.fitBounds(points, { padding: [40, 40] });
+  } else {
+    map.setView([42.3736, -71.1190], 14);
+  }
+</script>
 {% endblock %}

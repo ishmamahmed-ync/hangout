@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+{% block main_class %}medium{% endblock %}
+{% block content %}
+<h1>Messages</h1>
+<div class="inbox card">
+  <ul class="threads">
+    {% for person in conversations %}
+    <li>
+      <a href="/messages?id={{ person.id }}" class="{% if other and other.id == person.id %}selected{% endif %}">
+        <div class="avatar">{{ person.name[0]|upper }}</div>
+        <div class="info">
+          <strong>{{ person.name|capitalize }}</strong>
+          <span class="muted small">{{ person.last }}</span>
+        </div>
+      </a>
+    </li>
+    {% endfor %}
+    {% if not conversations %}
+    <li class="muted">No messages yet. Press Message next to someone on your home page.</li>
+    {% endif %}
+  </ul>
+
+  <div class="thread">
+    {% if other %}
+    <div class="thread-head">
+      <div class="avatar">{{ other.name[0]|upper }}</div>
+      <div>
+        <strong>{{ other.name|capitalize }}</strong>
+        {% if other.minutes == None %}
+        <span class="muted small">distance unknown</span>
+        {% else %}
+        <span class="muted small">{{ other.minutes }} min away</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="chat">
+      {% for message in chat %}
+        {% if message.sender == me.id %}
+        <p class="bubble mine">{{ message.body }}</p>
+        {% else %}
+        <p class="bubble">{{ message.body }}</p>
+        {% endif %}
+      {% endfor %}
+      {% if not chat %}
+      <p class="muted">No messages yet. Say hi!</p>
+      {% endif %}
+    </div>
+
+    <form action="/messages" method="post" class="row">
+      <input name="id" type="hidden" value="{{ other.id }}">
+      <input name="body" placeholder="Write a message…" autocomplete="off" required>
+      <button class="btn primary">Send</button>
+    </form>
+    {% else %}
+    <p class="muted">Pick a conversation on the left.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -73,6 +73,21 @@ def describe(me, other):
     return {"id": other["id"], "name": other["username"], "minutes": minutes_away(me, other), "shared": shared}
 
 
+def map_spot(row, person, kind):
+    """A rough map position for one person, never their exact address.
+    Their position is rounded to 2 decimal places (about 1 km), then nudged a little
+    based on their id so that circles don't all sit on top of each other."""
+    if row["lat"] is None:
+        return None
+    lat = round(row["lat"], 2) + (row["id"] * 3 % 7 - 3) * 0.001
+    lng = round(row["lng"], 2) + (row["id"] * 5 % 7 - 3) * 0.0013
+
+    label = person["name"].capitalize()
+    if person["minutes"] is not None:
+        label = label + f" · {person['minutes']} min"
+    return {"lat": lat, "lng": lng, "kind": kind, "label": label}
+
+
 def by_distance(person):
     """Sort key: closest first, people with no distance last"""
     if person["minutes"] is None:
@@ -143,17 +158,27 @@ def home():
     if not me:
         return redirect("/")
 
+    spots = []
+
     friends = []
     rows = db.execute("SELECT * FROM users WHERE id IN (SELECT friend_id FROM friends WHERE user_id = ?)", me["id"])
     for row in rows:
-        friends.append(describe(me, row))
+        person = describe(me, row)
+        friends.append(person)
+        spot = map_spot(row, person, "friend")
+        if spot:
+            spots.append(spot)
     friends.sort(key=by_distance)
 
     others = []
     rows = db.execute("SELECT * FROM users WHERE id != ? AND id NOT IN (SELECT friend_id FROM friends WHERE user_id = ?)",
                       me["id"], me["id"])
     for row in rows:
-        others.append(describe(me, row))
+        person = describe(me, row)
+        others.append(person)
+        spot = map_spot(row, person, "nearby")
+        if spot:
+            spots.append(spot)
     others.sort(key=by_match)
 
     poked_me = db.execute("SELECT id, username FROM users WHERE id IN (SELECT sender FROM pokes WHERE receiver = ?)", me["id"])
@@ -162,7 +187,8 @@ def home():
     for row in db.execute("SELECT receiver FROM pokes WHERE sender = ?", me["id"]):
         i_poked.append(row["receiver"])
 
-    return render_template("pages/home.html", me=me, friends=friends, others=others, poked_me=poked_me, i_poked=i_poked)
+    return render_template("pages/home.html", me=me, friends=friends, others=others, poked_me=poked_me, i_poked=i_poked,
+                           spots=spots)
 
 
 @app.route("/profile", methods=["GET", "POST"])
@@ -241,9 +267,9 @@ def poke():
     return redirect("/home")
 
 
-@app.route("/chat", methods=["GET", "POST"])
-def chat():
-    """Send and read messages with one person"""
+@app.route("/messages", methods=["GET", "POST"])
+def messages():
+    """All conversations in one place, with the selected one open"""
     me = current_user()
     if not me:
         return redirect("/")
@@ -253,13 +279,38 @@ def chat():
         body = request.form.get("body").strip()
         if body != "":
             db.execute("INSERT INTO messages (sender, receiver, body) VALUES (?, ?, ?)", me["id"], other_id, body)
-        return redirect(f"/chat?id={other_id}")
+        return redirect(f"/messages?id={other_id}")
 
-    rows = db.execute("SELECT * FROM users WHERE id = ?", request.args.get("id"))
-    if len(rows) != 1:
-        return redirect("/home")
-    other = describe(me, rows[0])
+    # Everyone I've messaged with, most recent conversation first
+    conversations = []
+    seen = []
+    rows = db.execute("SELECT * FROM messages WHERE sender = ? OR receiver = ? ORDER BY id DESC", me["id"], me["id"])
+    for row in rows:
+        if row["sender"] == me["id"]:
+            other_id = row["receiver"]
+        else:
+            other_id = row["sender"]
+        if other_id not in seen:
+            seen.append(other_id)
+            person = db.execute("SELECT username FROM users WHERE id = ?", other_id)
+            if len(person) == 1:
+                conversations.append({"id": other_id, "name": person[0]["username"], "last": row["body"]})
 
-    messages = db.execute("SELECT * FROM messages WHERE (sender = ? AND receiver = ?) OR (sender = ? AND receiver = ?) ORDER BY id",
-                          me["id"], other["id"], other["id"], me["id"])
-    return render_template("pages/chat.html", me=me, other=other, messages=messages)
+    # Open the person from the link, or else the most recent conversation
+    selected = request.args.get("id")
+    if not selected and len(conversations) > 0:
+        selected = conversations[0]["id"]
+
+    other = None
+    chat = []
+    if selected:
+        rows = db.execute("SELECT * FROM users WHERE id = ? AND id != ?", selected, me["id"])
+        if len(rows) == 1:
+            other = describe(me, rows[0])
+            chat = db.execute("SELECT * FROM messages WHERE (sender = ? AND receiver = ?) OR (sender = ? AND receiver = ?) ORDER BY id",
+                              me["id"], other["id"], other["id"], me["id"])
+            # Starting a new conversation: show the person at the top of the list
+            if other["id"] not in seen:
+                conversations.insert(0, {"id": other["id"], "name": other["name"], "last": ""})
+
+    return render_template("pages/messages.html", me=me, conversations=conversations, other=other, chat=chat)

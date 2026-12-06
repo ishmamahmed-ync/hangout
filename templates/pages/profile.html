@@ -1,7 +1,13 @@
 {% extends "layout.html" %}
 {% block content %}
 <section class="card">
-  <h1>Your profile</h1>
+  <div class="profile-head">
+    <div class="avatar big">{{ me.username[0]|upper }}</div>
+    <div>
+      <h1>{{ me.username|capitalize }}</h1>
+      <p class="muted small">Profile photo coming soon</p>
+    </div>
+  </div>
   <form method="post">
     <label>Phone number <input name="phone" value="{{ me.phone }}" placeholder="617-555-0000"></label>
     <label>Address <input name="address" value="{{ me.address }}" placeholder="1 Main St, Cambridge, MA"></label>
