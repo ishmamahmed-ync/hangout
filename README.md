@@ -31,7 +31,7 @@ To reset the database to just the samples, run `python seed.py`. This deletes al
 
 ## How distance and the map work
 
-People pick their ZIP code from a list in `app.py` (`ZIPS`), which stores the middle of each ZIP code area. `minutes_away` works out the straight-line distance between the middles of two people's ZIP codes and turns it into walking minutes at 5 km/h. People in the same ZIP code are shown as "same ZIP code as you".
+People pick their ZIP code from a list in `app.py` (`ZIPS`), which stores the middle of each ZIP code area. `minutes_away` works out the straight-line distance between the middles of two people's ZIP codes and turns it into walking minutes at 5 km/h. People in your own ZIP code just show the ZIP code.
 
 The map uses Leaflet with OpenStreetMap's free map tiles (no API key needed), turned light grey with CSS. Each ZIP code gets one green circle for your friends there and one yellow circle for people you don't know yet. Hover over a circle to see who is in it.
 

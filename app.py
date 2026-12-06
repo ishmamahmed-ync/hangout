@@ -78,10 +78,8 @@ def describe(me, other):
     minutes = minutes_away(me, other)
     if other["zip"] == "":
         where = "No ZIP code yet"
-    elif minutes is None:
+    elif minutes is None or minutes == 0:
         where = other["zip"]
-    elif minutes == 0:
-        where = other["zip"] + " · same ZIP code as you"
     else:
         where = other["zip"] + f" · about {minutes} min away"
 
