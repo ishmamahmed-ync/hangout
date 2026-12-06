@@ -83,8 +83,16 @@ def describe(me, other):
     else:
         where = other["zip"] + f" · about {minutes} min away"
 
+    # Travel time shown next to their name
+    if minutes is None:
+        time = ""
+    elif minutes == 0:
+        time = "< 10 min walk"
+    else:
+        time = f"{minutes} min walk"
+
     return {"id": other["id"], "name": other["username"], "zip": other["zip"],
-            "minutes": minutes, "where": where, "shared": shared}
+            "minutes": minutes, "where": where, "time": time, "shared": shared}
 
 
 def add_to_map(spots, person, kind):

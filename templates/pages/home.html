@@ -44,7 +44,7 @@
       <li>
         <div class="avatar">{{ person.name[0]|upper }}</div>
         <div class="info">
-          <strong>{{ person.name|capitalize }}</strong>
+          <strong>{{ person.name|capitalize }}</strong> <span class="time">{{ person.time }}</span>
           <span class="match">{{ person.shared|join(', ') }}</span>
         </div>
         <div class="actions">
@@ -71,7 +71,7 @@
       <li>
         <div class="avatar">{{ person.name[0]|upper }}</div>
         <div class="info">
-          <strong>{{ person.name|capitalize }}</strong>
+          <strong>{{ person.name|capitalize }}</strong> <span class="time">{{ person.time }}</span>
           <span class="match">{{ person.shared|join(', ') }}</span>
         </div>
         <div class="actions">

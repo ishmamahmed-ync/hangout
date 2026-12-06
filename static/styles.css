@@ -81,6 +81,7 @@ label { display: block; color: #555; }
 }
 .people strong { margin-right: 8px; }
 .info { flex: 1; min-width: 0; }
+.time { color: #999; font-size: 0.85rem; }
 .info .muted { display: block; font-size: 0.9rem; }
 /* Shared hobbies stay on one line; anything that doesn't fit ends in "…" */
 .match { display: block; font-size: 0.9rem; color: #6a8a6a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
