@@ -15,6 +15,7 @@
 
   <div class="side">
     <h1>Hi, {{ me.username|capitalize }}</h1>
+    <p class="intro">Here are some friends, and some potential friends, you can hang out with — based on your hobbies and interests.</p>
     {% if me.zip == "" %}
     <p class="flash">Add your ZIP code on your <a href="/profile">profile</a> to see distances.</p>
     {% endif %}
